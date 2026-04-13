@@ -1,0 +1,26 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+:root {
+  --bg: #0e0e10;
+  --surface: #18181c;
+  --border: #2a2a30;
+  --accent: #c8f060;
+  --accent-dim: #8aaa30;
+  --text: #e8e8e0;
+  --muted: #6b6b72;
+  --danger: #f06060;
+  --font-sans: 'Sora', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+ 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  min-height: 100vh;
+}
+ 
+button { font-family: inherit; }
+input  { font-family: inherit; }
+ 

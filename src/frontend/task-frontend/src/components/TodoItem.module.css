@@ -1,0 +1,104 @@
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+ 
+.item:hover {
+  border-color: #3a3a44;
+}
+ 
+.completed {
+  opacity: 0.5;
+}
+ 
+.content {
+  min-width: 0;
+}
+ 
+.name {
+  font-size: 14px;
+  font-weight: 400;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+ 
+.completed .name {
+  text-decoration: line-through;
+  text-decoration-color: var(--muted);
+}
+ 
+.desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+ 
+.id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #3a3a44;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+ 
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+ 
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border: 1px solid;
+}
+ 
+.badgePending {
+  color: #f0c060;
+  border-color: #80600a;
+  background: rgba(240, 192, 96, 0.06);
+}
+ 
+.badgeDone {
+  color: var(--accent-dim);
+  border-color: #3a5010;
+  background: rgba(200, 240, 96, 0.04);
+}
+ 
+.completeBtn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border: 1px solid #3a5010;
+  color: var(--accent-dim);
+  background: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+ 
+.completeBtn:hover:not(:disabled) {
+  background: rgba(200, 240, 96, 0.08);
+  border-color: var(--accent-dim);
+}
+ 
+.completeBtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
