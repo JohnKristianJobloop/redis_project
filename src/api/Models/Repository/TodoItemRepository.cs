@@ -1,30 +1,46 @@
 using System;
 using api.Models.Entities;
+using api.Services;
+using StackExchange.Redis;
 
 namespace api.Models.Repository;
 
-public class TodoItemRepository
+public class TodoItemRepository(IConnectionMultiplexer redis, TodoRedisMapper mapper)
 {
-    private List<TodoItem> _items = [];
+    private IDatabase _items = redis.GetDatabase();
 
-    public IEnumerable<TodoItem> Get => _items;
-    public IEnumerable<CompletedTodo> GetComplete => _items.OfType<CompletedTodo>().Where(item => item.CompletedAt > DateTimeOffset.UtcNow.AddDays(-7));
-    public IEnumerable<PendingTodo> GetPending => _items.OfType<PendingTodo>();
+    public async Task<List<TodoItem>> GetAsync()
+    {
+        var keys = await _items.SetMembersAsync("todos:all");
+        var hashedTodos = await Task.WhenAll(keys.Select(async id => await _items.HashGetAllAsync(mapper.GetRedisKey(Guid.Parse(id.ToString())))));
+        return [.. hashedTodos.Select(mapper.FromHashentries)];
+    }
+    public async Task<List<CompletedTodo>> GetCompleteAsync()
+    {
+        var items = await GetAsync();
+        return [.. items.OfType<CompletedTodo>()];
+    }
+    public async Task<List<PendingTodo>> GetPendingAsync()
+    {
+        var items = await GetAsync();
+        return [.. items.OfType<PendingTodo>()];
+    }
 
-    public TodoItem? GetById(Guid id) => _items.FirstOrDefault(item => item.Id == id);
-    public TodoItem Add(string description, string name)
+    public async Task<TodoItem?> GetByIdAsync(Guid id) => mapper.FromHashentries(await _items.HashGetAllAsync(mapper.GetRedisKey(id)));
+    public async Task<TodoItem> AddAsync(string description, string name)
     {
         var item = new PendingTodo(Guid.NewGuid(), name, description, DateTimeOffset.UtcNow);
-        _items.Add(item);
+        var key = mapper.GetRedisKey(item.Id);
+        await _items.HashSetAsync(key, mapper.ToHashEntry(item));
+        await _items.SetAddAsync("todos:all", item.Id.ToString());
         return item;
     }
-    public CompletedTodo Complete(Guid id)
+    public async Task<CompletedTodo> CompleteAsync(Guid id)
     {
-        var existing = GetById(id);
+        var existing = await GetByIdAsync(id);
         if (existing is null || existing is not PendingTodo todo) throw new NullReferenceException($"No item with Id {id}");
-        _items.Remove(existing);
         var complete = todo.Complete;
-        _items.Add(complete);
+        await _items.HashSetAsync(mapper.GetRedisKey(complete.Id), mapper.ToHashEntry(complete));
         return complete;
     }
 }

@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="NRedisStack" Version="1.3.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -15,6 +16,8 @@
     <Folder Include="Models/" />
     <Folder Include="Models/Entities/" />
     <Folder Include="Models/Repository/" />
+    <Folder Include="redis_data/" />
+    <Folder Include="Services/" />
     <Folder Include="wwwroot/" />
   </ItemGroup>
 

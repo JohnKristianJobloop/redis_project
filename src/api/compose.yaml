@@ -1,0 +1,12 @@
+services:
+  redis:
+    image: redis:latest
+    container_name: my-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - ./redis_data:/data:Z
+    command: redis-server --requirepass super_duper_safe_pass --appendonly yes
+    restart: always
+volumes:
+ redis_data:

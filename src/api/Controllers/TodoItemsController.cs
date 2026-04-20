@@ -9,25 +9,25 @@ namespace api.Controllers
     public class TodoItemsController(TodoItemRepository repository) : ControllerBase
     {
         [HttpGet]
-        public IEnumerable<TodoItem> Get() => repository.Get;
+        public async Task<IActionResult> Get() => Ok(await repository.GetAsync());
 
         [HttpGet("complete")]
-        public IEnumerable<CompletedTodo> GetComplete() => repository.GetComplete;
+        public async Task<IActionResult> GetComplete() => Ok(await repository.GetCompleteAsync());
 
         [HttpGet("pending")]
-        public IEnumerable<PendingTodo> GetPending()=>repository.GetPending;
+        public async Task<IActionResult> GetPending()=> Ok(await repository.GetPendingAsync());
 
         [HttpGet("{id:guid}")]
-        public IActionResult GetItem(Guid id) => repository.GetById(id) is TodoItem item ? Ok(item) : NotFound();
+        public async Task<IActionResult> GetItem(Guid id) => await repository.GetByIdAsync(id) is TodoItem item ? Ok(item) : NotFound();
         
         [HttpPost]
-        public IActionResult Post([FromQuery] TodoItemParameters parameters) => Ok(repository.Add(parameters.Name, parameters.Description));
+        public async Task<IActionResult> Post([FromQuery] TodoItemParameters parameters) => Ok(await repository.AddAsync(parameters.Name, parameters.Description));
         [HttpPost("{id:guid}/complete")]
-        public IActionResult Complete(Guid id)
+        public async Task<IActionResult> Complete(Guid id)
         {
             try
             {
-                return Ok(repository.Complete(id));
+                return Ok(await repository.CompleteAsync(id));
             } 
             catch (NullReferenceException ex)
             {
